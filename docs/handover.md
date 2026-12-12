@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (evening, backup and alerts written).*
+session. *Last updated: 12 December 2026 (evening, backup and alerts installed).*
 
 ## State
 
@@ -18,9 +18,13 @@ session. *Last updated: 12 December 2026 (evening, backup and alerts written).*
   174 MB. Runs at 07:25 and 19:00 UTC.
   How it fills the database: [D-20](decisions.md#d-20--how-the-loader-fills-the-database-12-dec-2026),
   [D-21](decisions.md#d-21--the-loader-runs-on-the-host-from-a-systemd-timer-12-dec-2026).
-- **Backup and alerts** (stage 4, fairtime-server `stage4-backup.sh` + `backup/`) are written and
-  tested locally (dump 6.6 MB; restore into a damaged database put back all 69,755 airings;
-  failure and success pings reach Healthchecks). **Not installed yet** (step 1 below).
+- **Backup and alerts** (stage 4, fairtime-server `stage4-backup.sh` + `backup/`) **installed on
+  12 Dec 2026**: nightly backup at 03:15 UTC to the `fairtime-backups` bucket (first dump in,
+  daily and monthly); the loader and backup report to Healthchecks.io, which emails on a failed or
+  missing run. Restore was tested locally (a damaged database got all 69,755 airings back); it
+  hasn't been run on the server.
+- **rclone** on the server is rclone's own current release (v1.76.1), not Ubuntu's 1.60, which
+  got "501 Not Implemented" from R2 (see [Hetzner setup](setup/hetzner.md#building-the-server)).
   [D-22](decisions.md#d-22--nightly-database-backup-to-its-own-r2-bucket-12-dec-2026),
   [D-23](decisions.md#d-23--alerts-through-healthchecksio-12-dec-2026).
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
@@ -31,21 +35,15 @@ session. *Last updated: 12 December 2026 (evening, backup and alerts written).*
 
 ## Next steps, in order
 
-1. **Install backup and alerts (Ross):** create the `fairtime-backups` bucket and its token
-   ([Cloudflare setup](setup/cloudflare.md#backup-bucket-and-its-token-12-dec-2026)) and the two
-   Healthchecks.io checks ([Healthchecks setup](setup/healthchecks.md)); re-run stage 3 with the
-   current `loader/`; run stage 4
-   ([fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-4-nightly-backup-and-alerts-stage4-backupsh-backup));
-   paste the summary back. Both checks should go green.
-2. **Check the first scheduled runs:** loader 19:00 (should reload 12 Dec, replaced by the 18:11
+1. **Check the first scheduled runs:** loader 19:00 (should reload 12 Dec, replaced by the 18:11
    status run) and 07:25 (adds 13 Dec); backup 03:15. Healthchecks shows each; details in
    `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
-3. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
+2. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
-4. **The web app** at app.fairtime.org.uk, replacing the `web` placeholder (same service name,
+3. **The web app** at app.fairtime.org.uk, replacing the `web` placeholder (same service name,
    port 80), starting from the explorer's views and reading PostgreSQL.
-5. **Sausage-NAS** nightly copy of the R2 bucket.
-6. Then programme selection, and a content-capture proof of concept (Freeview tuner on
+4. **Sausage-NAS** nightly copy of the R2 bucket.
+5. Then programme selection, and a content-capture proof of concept (Freeview tuner on
    Sausage-NAS, transcription on the Mac Studio).
 
 ## Open issues
