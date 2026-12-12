@@ -1,0 +1,118 @@
+# Decisions
+
+Each decision records what was decided, why, and what was ruled out. Newest last.
+To change one, add a new entry that replaces it, and mark the old one **Replaced by D-nn**.
+
+## Project and scope
+
+### D-01 · Reframe the project as a funnel (Dec 2026)
+**Decided:** The project moves from "politics in the media" to a funnel: capture every channel's
+listings → track and analyse schedules → select programmes → analyse their content. Politics is
+the main lens for the deeper analysis.
+**Why:** Channel programming has to be understood before politicians' airtime can be put in
+context, and every later stage joins onto the listings.
+
+### D-02 · Name: Fairtime (Dec 2026)
+**Decided:** The project is called Fairtime (was Media Round). Three parts: capture, schedule
+analysis, programme analysis. Scope covers TV and later radio.
+**Ruled out:** "Airtime", closest in meaning but too common.
+
+### D-03 · Start a fresh codebase (Dec 2026)
+**Decided:** New repos from scratch, hosted rather than on a Mac. The old Media-Round repo is
+kept for reference only (its Hansard and Members clients and name indexes may be reused).
+**Why:** The original project folder and database were lost; the new build must be rebuildable
+from archives that don't live on one machine.
+
+### D-04 · Capture first, before any design work (Dec 2026)
+**Decided:** A standalone hosted daily listings archiver was built before anything else.
+**Why:** The feed only looks forward; every day not captured is lost for good.
+
+### D-05 · Listings source: dp247/Freeview-EPG for development (Dec 2026)
+**Decided:** Use the free dp247/Freeview-EPG XMLTV feed for development; repos stay private
+because it isn't licensed for redistribution. A licensed feed (PA Media, Gracenote) is deferred
+until the idea has proved its worth.
+
+### D-06 · Claims wording (Dec 2026)
+**Decided:** A claim found to be false is labelled "contradicted by source, not challenged on
+air", never "lie".
+
+## Schedule analysis
+
+### D-07 · Hours mean what one viewer sees (10 Dec 2026)
+**Decided:** Airtime is measured as one viewer in one region sees it (about 168 hours a week per
+channel), with a region selector. Regions follow BBC One's 16 regional services; each network is
+taken at the version shown there.
+**Ruled out:** Counting every regional opt-out as extra hours, which gave BBC One 257 hours a
+week and inflated its news share.
+
+### D-08 · U&Dave ja vu is a +1 channel (10 Dec 2026)
+**Decided:** Treated as a timeshift copy of U&Dave (99% of its listings are U&Dave's an hour
+later). A scan of all channels found no other hidden +1 channel.
+
+### D-09 · A clean show name in the pipeline (10 Dec 2026)
+**Decided:** `fairtime-schedules` adds a `show` column without listings markers ("New:", a
+film's year, "… including Look East"), so one show groups together however it is listed.
+**Why:** "New: QI XL" and "QI XL" were being counted as different shows.
+
+### D-10 · Reject guide matches that can't be right (10 Dec 2026)
+**Decided:** A guide show is rejected if it only matches by ignoring a leading "The" while an
+exact-name show exists (or the lookup used part of the title), or if it belongs to another
+broadcaster and the listing's series is well past its last series. Overseas shows found from part
+of a title decide only on a description match.
+**Why:** Wrong matches (Cops → BBC Two's The Cops; Castle, Minder, Law & Order → same-named UK
+shows) gave confident but wrong statuses. An honest "unknown" is better than a lucky "repeat".
+**Trade-off:** Some shows that were right by luck (Columbo, The X-Files) are now "unknown".
+
+## Hosting and storage
+
+### D-11 · Hybrid hosting (Dec 2026)
+**Decided:** Cloud server and database for the app; a home node (Sausage-NAS, Mac Studio) later
+for tuner recording and transcription.
+
+### D-12 · Archive in Cloudflare R2 (10 Dec 2026)
+**Decided:** Move the archive from GitHub Releases to Cloudflare R2, with a nightly copy on
+Sausage-NAS. During the move, every workflow copies its releases to R2; Releases stop once R2 has
+matched them for a few days.
+**Why:** Durable, S3-compatible, no download fees, and free at Fairtime's size (10 GB-month free).
+**Ruled out:** Staying on GitHub Releases (a release mechanism, not a data store; every reader
+needs a GitHub token).
+
+### D-13 · Capture and analysis stay on GitHub Actions (10 Dec 2026)
+**Decided:** The scheduled jobs keep running on GitHub Actions and write to R2; the server only
+reads.
+**Why:** Already working, free within limits, and capture survives a server failure.
+
+### D-14 · PostgreSQL, self-hosted (10 Dec 2026)
+**Decided:** PostgreSQL 17 in Docker on the server, bound to the server only.
+**Why:** Several writers (loader, app, later the home node) and full-text search for transcripts.
+**Ruled out:** SQLite (single writer); managed Postgres such as Neon (its free plan stops writes
+past 1 GB; paid plans cost more than the server).
+
+### D-15 · Server: Hetzner, CPX12 (12 Dec 2026)
+**Decided:** Hetzner Cloud CPX12 (1 vCPU, 2 GB, 40 GB, €13.79 a month incl. VAT), Nuremberg,
+Ubuntu 26.04 LTS.
+**Why:** The planned CX23 and CAX11 (cheaper, 4 GB) were "temporarily not available" for new
+servers. The CPX02 (1 GB) was too small for Postgres plus the app. A DigitalOcean 2 GB Droplet
+costs about the same.
+**Later:** Moving to a CX23 may be possible if it returns (same 40 GB disk).
+
+### D-16 · Only SSH open; web through Cloudflare Tunnel (12 Dec 2026)
+**Decided:** The firewall allows SSH only, by key only. The web app is reached through a
+Cloudflare Tunnel, which connects outwards, so no web ports are opened.
+
+### D-17 · Domain fairtime.org.uk via Cloudflare Registrar (12 Dec 2026)
+**Decided:** Register `fairtime.org.uk` with Cloudflare (at-cost, DNS on Cloudflare at once,
+DNSSEC), as a UK individual, with auto-renew.
+**Why:** `.org.uk` reads as public-interest, which suits the project's aim. Ross's existing test
+domain wasn't on Cloudflare.
+**Later:** If Fairtime becomes commercial, consider adding `fairtime.co.uk` or `.uk` and changing
+the registrant type to a sole trader or company.
+
+### D-18 · Private access with Cloudflare Access (12 Dec 2026)
+**Decided:** The app lives at `app.fairtime.org.uk` behind Cloudflare Access, allowing only Ross's
+email, by one-time PIN. Zero Trust team domain `fairtime`, Free plan.
+**Why:** Nothing is public until Ross chooses to share it.
+
+### D-19 · A master documentation repo (12 Dec 2026)
+**Decided:** `fairtime` holds the architecture, decisions, setup steps, runbooks and handover,
+linking the code repos. Each code repo keeps its own README for how its code works.
