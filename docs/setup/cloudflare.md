@@ -22,6 +22,21 @@ names below are as they were in December 2026.
 The first workflow runs copied everything archived so far (8–11 Dec). The bucket layout is in
 [architecture](../architecture.md#r2-layout).
 
+### Read-only token for the server loader (12 Dec 2026)
+
+The server only reads R2, so it has its own token that can't change the archive
+([D-21](../decisions.md#d-21--the-loader-runs-on-the-host-from-a-systemd-timer-12-dec-2026)).
+
+1. **R2 → Account Details → API Tokens → Manage → Create Account API token**, named
+   `fairtime-1 loader (read-only)`.
+2. Permission **Object Read only**, **Apply to specific buckets only** → `fairtime`. TTL: forever.
+3. Copy the **Access Key ID** and **Secret Access Key** (shown once) straight into the stage 3
+   command's prompts ([fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-3-the-r2-loader-stage3-loadersh-loader)),
+   never into a file or chat. The Account ID is the same as above.
+4. Stage 3 checks the token: it must list the bucket and must fail to write a test object.
+
+It lives only in `/srv/fairtime/r2-read.env` on the server (root only).
+
 ## 2. Domain fairtime.org.uk (12 Dec 2026)
 
 1. **Domain Registration → Register Domains**, searched for `fairtime`; chose `fairtime.org.uk`

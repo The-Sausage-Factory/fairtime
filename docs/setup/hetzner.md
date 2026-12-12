@@ -37,6 +37,7 @@ Done with the scripts in
 |---|---|---|---|
 | 1 | `bootstrap.sh` | `ssh root@46.224.29.186 'bash -s' < bootstrap.sh` | Updates, swap, admin user `fairtime`, keys-only SSH, firewall (SSH only), fail2ban, Docker, PostgreSQL 17 |
 | 2 | `stage2-tunnel.sh` | see below | Cloudflare tunnel, placeholder web page, kernel update and restart |
+| 3 | `stage3-loader.sh` + `loader/` | see the fairtime-server README | R2 read-only token, the loader in `/opt/fairtime-loader`, its systemd timer, a first full load |
 
 Stage 2, from zsh, so the tunnel token never lands in a file or shell history:
 
@@ -55,3 +56,6 @@ What went wrong on the way, now fixed in the scripts:
 
 After both stages: `ssh fairtime@46.224.29.186` (no password), and https://app.fairtime.org.uk
 shows the placeholder page after sign-in.
+
+After stage 3: `systemctl list-timers fairtime-loader` shows the next runs (07:25 and 19:00 UTC),
+and `/srv/fairtime/r2-read.env` holds the read-only R2 token (root only).

@@ -43,8 +43,9 @@ To remove a computer, delete its key on GitHub and its line from
 
 Both stages are safe to re-run on the existing server. To rebuild from nothing: create a new
 server (see [Hetzner setup](setup/hetzner.md)) with your SSH key, then run stage 1 and stage 2
-from the [fairtime-server](https://github.com/The-Sausage-Factory/fairtime-server) README. Once the
-loader exists, the database reloads from R2; until then it holds nothing that isn't in R2.
+from the [fairtime-server](https://github.com/The-Sausage-Factory/fairtime-server) README, then
+stage 3 with the read-only R2 token: its first run loads every day from R2. The database holds
+nothing that isn't in R2 until the app stores things people enter (nightly backup to come).
 
 ## Rotate the tunnel token
 
@@ -59,6 +60,27 @@ loader exists, the database reloads from R2; until then it holds nothing that is
    fairtime-schedules (Settings → Secrets and variables → Actions).
 3. Run Archive EPG by hand and check its **Copy to R2** step says "… copied, … already there".
 4. Delete the old token.
+
+## Rotate the server's read-only R2 token
+
+1. Cloudflare → R2 → API Tokens: create a new **Object Read only** token for bucket `fairtime`
+   ([Cloudflare setup](setup/cloudflare.md#read-only-token-for-the-server-loader-12-dec-2026)).
+2. Re-run stage 3 with the new values (the `read -rs` lines in the fairtime-server README); it
+   checks the token reads and can't write.
+3. Delete the old token.
+
+## Check the loader
+
+On the server: `systemctl list-timers fairtime-loader` (next run), `journalctl -u fairtime-loader -e`
+(last run's output), or in the database:
+`select id, ok, finished_at, summary from load_run order by id desc limit 3;`
+Run it now with `sudo systemctl start fairtime-loader`.
+
+## Reload the database from R2
+
+`sudo /opt/fairtime-loader/run.sh --rebuild` empties the loaded tables and loads every day again,
+oldest first (a few seconds a day). Needed after an older day's status file is replaced; the
+loader reports "changed, but older than the newest loaded day … skipped" when that happens.
 
 ## Renew the CAPTURE_TOKEN
 
