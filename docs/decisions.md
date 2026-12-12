@@ -177,3 +177,35 @@ user.
 **Ruled out:** The app using the `fairtime` user. When the app comes to store what people enter, that
 gets its own tables and grants.
 
+### D-26 · A channel page for any range of days (12 Dec 2026)
+**Decided:** The web app gets a page per network, `/channel/<slug>` (`bbc-one`, `itv1`, `channel-5`),
+for depth beyond the explorer's week: any date range with presets, hours by status per day (per
+week past 62 days), a time-of-day mix with Ofcom's peak (18:00–22:30), the main channels over the
+same days, every show with its usual slot, regional versions' own programmes, and late schedule
+changes. It uses the explorer's rules, so its hours match the explorer's for the same week. Days
+after today are flagged as the planned schedule. A dropped airing whose slot now holds the same show
+is a *retime*, not a change. Built first from data already in the database; programme types and
+people follow as their data is captured.
+**Why:** Ross wants depth per channel (types, presenters, guests, beyond the week). Building the page
+on what exists ships something now and gives the new data a place to land.
+**Ruled out:** Waiting for genre and people data before building any of it; a separate app.
+
+### D-27 · Programme types from the episode guide, then listing rules (12 Dec 2026)
+**Decided:** An airing's type (news, sport, drama, game show…) comes from its matched guide show's
+TVmaze `type` and `genres`, already in the guide cache. Where there's no match, listing rules fill
+in what they can (the known news and live lists, "Live" sport, films); anything else is
+*unclassified*, and its share is shown.
+**Why:** Free, already fetched, and honest about its gaps.
+**Ruled out:** TVmaze alone (too many gaps on UK daytime and regional shows); a paid feed before the
+free sources have been measured.
+
+### D-28 · Presenters and guests: three sources, names kept unresolved (12 Dec 2026)
+**Decided:** Presenters from TVmaze cast lists, fetched with the episode guides
+(`embed[]=cast`, no extra API calls). Guests from names found in programme descriptions. Then
+broadcasters' own programme pages (BBC first), once vetted as a source. Every name is stored as
+found, with its source, and isn't treated as a known person until matched: the capture/resolution
+split from Media Round.
+**Why:** No one source covers both regular presenters and one-off guests. Keeping names unresolved
+stops a name clash (a presenter sharing an MP's name) becoming a false fact.
+**Ruled out:** Minting people from raw names; scraping broadcasters' pages before checking their
+terms and how stable they are.
