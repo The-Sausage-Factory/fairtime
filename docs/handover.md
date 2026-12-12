@@ -81,7 +81,6 @@ session. *Last updated: 12 December 2026 (late evening, web app live; channel pa
 | Law & Order on 5USA | About 7% "probably new" after the guide fix. Capture's overseas lookup should find the US show from the 13 Dec runs; check it. |
 | Columbo, Jesse Stone, The X-Files | Now "unknown" instead of "repeat": their guide match came from part of the title, so they need an episode match ([D-10](decisions.md#d-10--reject-guide-matches-that-cant-be-right-10-dec-2026)). |
 | ITV1 London label | The region map labels ITV1's London version `ITV1London` (no space), so pages show that. Cosmetic; fix in `explorer_regions.csv`. |
-| Channel 4 on Sat 12 Dec | The channel page shows almost the whole day as film. Check it's right and not a status rule misfiring. |
 | Truncated titles | Feed titles cut off (e.g. "MOTD Live: Women's Super…") appear as separate shows. |
 | Archive gap | 18 and 20 June 2026 are mentioned in capture's README but aren't archived. The archive starts 8 Dec 2026. |
 | `CAPTURE_TOKEN` expiry | Check the date; renew before it lapses ([runbook](runbooks.md#renew-the-capture_token)). |
