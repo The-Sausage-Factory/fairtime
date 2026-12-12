@@ -33,6 +33,8 @@ flowchart LR
   cap -- copy --> r2[(Cloudflare R2<br/>bucket fairtime)]
   sch -- copy --> r2
   r2 -- loader<br/>07:25 + 19:00 UTC --> db
+  db -- backup 03:15 UTC --> bk[(R2 bucket<br/>fairtime-backups)]
+  hc[Healthchecks.io<br/>email alerts] -. pings .- db
   subgraph fairtime-1 [Hetzner server fairtime-1]
     db[(PostgreSQL 17)]
     web[web app<br/>placeholder for now]
@@ -49,7 +51,7 @@ flowchart LR
 | Pick up where the last session stopped | [docs/handover.md](docs/handover.md) |
 | Understand the whole system | [docs/architecture.md](docs/architecture.md) |
 | Know why something is the way it is | [docs/decisions.md](docs/decisions.md) |
-| See exactly what was set up in each service | [docs/setup/](docs/setup/) — [GitHub](docs/setup/github.md), [Cloudflare](docs/setup/cloudflare.md), [Hetzner](docs/setup/hetzner.md) |
+| See exactly what was set up in each service | [docs/setup/](docs/setup/) — [GitHub](docs/setup/github.md), [Cloudflare](docs/setup/cloudflare.md), [Hetzner](docs/setup/hetzner.md), [Healthchecks](docs/setup/healthchecks.md) |
 | Do a routine job (add a Mac, rotate a token, rebuild the server) | [docs/runbooks.md](docs/runbooks.md) |
 
 ## Key addresses

@@ -38,6 +38,7 @@ Done with the scripts in
 | 1 | `bootstrap.sh` | `ssh root@46.224.29.186 'bash -s' < bootstrap.sh` | Updates, swap, admin user `fairtime`, keys-only SSH, firewall (SSH only), fail2ban, Docker, PostgreSQL 17 |
 | 2 | `stage2-tunnel.sh` | see below | Cloudflare tunnel, placeholder web page, kernel update and restart |
 | 3 | `stage3-loader.sh` + `loader/` | see the fairtime-server README | R2 read-only token, the loader in `/opt/fairtime-loader`, its systemd timer, a first full load |
+| 4 | `stage4-backup.sh` + `backup/` | see the fairtime-server README | Backup-bucket token, Healthchecks ping URLs, nightly backup timer, a first backup |
 
 Stage 2, from zsh, so the tunnel token never lands in a file or shell history:
 

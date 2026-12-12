@@ -37,6 +37,22 @@ The server only reads R2, so it has its own token that can't change the archive
 
 It lives only in `/srv/fairtime/r2-read.env` on the server (root only).
 
+### Backup bucket and its token (12 Dec 2026)
+
+Backups go to their own bucket, because R2 tokens can be limited to buckets but not to folders
+([D-22](../decisions.md#d-22--nightly-database-backup-to-its-own-r2-bucket-12-dec-2026)).
+
+1. **R2 → Create bucket**: `fairtime-backups`, location Automatic, Standard, no jurisdiction.
+2. **R2 → Account Details → API Tokens → Manage → Create Account API token**, named
+   `fairtime-1 backup`: permission **Object Read & Write**, **Apply to specific buckets only** →
+   `fairtime-backups` (only). TTL: forever.
+3. Copy the **Access Key ID** and **Secret Access Key** (shown once) straight into the stage 4
+   prompts ([fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-4-nightly-backup-and-alerts-stage4-backupsh-backup)).
+4. Stage 4 checks it can write and delete in `fairtime-backups` and can't write to `fairtime`.
+
+It lives only in `/srv/fairtime/r2-backup.env` on the server (root only). The backup job deletes
+old copies itself, so no R2 lifecycle rule is needed.
+
 ## 2. Domain fairtime.org.uk (12 Dec 2026)
 
 1. **Domain Registration → Register Domains**, searched for `fairtime`; chose `fairtime.org.uk`
