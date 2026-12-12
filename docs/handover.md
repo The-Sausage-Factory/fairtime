@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026.*
+session. *Last updated: 12 December 2026 (evening).*
 
 ## State
 
@@ -13,8 +13,9 @@ session. *Last updated: 12 December 2026.*
 - **Server `fairtime-1`** is built (stages 1 and 2): PostgreSQL running; a placeholder page at
   https://app.fairtime.org.uk behind email sign-in, tested end to end.
 - **R2 loader** (stage 3, fairtime-server `stage3-loader.sh` + `loader/`) is written and tested
-  against the real 9–12 Dec files on a local PostgreSQL: about 4 seconds a pull, 69,755 airings,
-  97% with descriptions, 784 marked superseded. **Not installed on the server yet** (step 1 below).
+  against the real 9–12 Dec files, and **installed on `fairtime-1` on 12 Dec 2026**: first run
+  loaded 4 pulls (9–12 Dec), 69,755 airings (97% with descriptions, 784 superseded), database
+  174 MB. Runs at 07:25 and 19:00 UTC.
   How it fills the database: [D-20](decisions.md#d-20--how-the-loader-fills-the-database-12-dec-2026),
   [D-21](decisions.md#d-21--the-loader-runs-on-the-host-from-a-systemd-timer-12-dec-2026).
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
@@ -25,12 +26,9 @@ session. *Last updated: 12 December 2026.*
 
 ## Next steps, in order
 
-1. **Install the R2 loader (Ross):** create the read-only R2 token
-   ([Cloudflare setup](setup/cloudflare.md#read-only-token-for-the-server-loader-12-dec-2026)),
-   then run stage 3 from the
-   [fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-3-the-r2-loader-stage3-loadersh-loader)
-   and paste the summary back. Expect 4 pulls (9–12 Dec, or more by then) and about 70,000
-   airings. Then check the 19:00 run the next day: `journalctl -u fairtime-loader -e`.
+1. **Check the first scheduled loader runs** (12 Dec 19:00, 13 Dec 07:25): `journalctl -u
+   fairtime-loader -e`. The 19:00 run should reload 12 Dec (replaced by the 18:11 status run) and
+   13 Dec's run should add a fifth pull.
 2. **Nightly database backup to R2** (pg_dump), with a token that can only write backups.
 3. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
