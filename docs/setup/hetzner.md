@@ -52,6 +52,10 @@ What went wrong on the way, now fixed in the scripts:
   `docker compose exec` read the rest of it. Commands that read stdin now get `</dev/null`.
 - **Stage 1's safeguard:** it stops before turning off password logins if root has no SSH key,
   so it can't lock you out.
+- **Ubuntu's rclone (1.60) failed against R2** (stage 4, 12 Dec): uploads got "501 Not
+  Implemented" once and only succeeded on retry, and `rclone rcat` always failed, which made the
+  stages' write checks wrong (a working token looked read-only). Stage 3 now installs rclone's own
+  latest release from GitHub, checked against its SHA256SUMS, and the write checks upload a file.
 - **Stage 2's page gave 403.** The `umask 077` used for the token file carried on to the web page.
   The token is now written in a subshell and the page made readable.
 

@@ -81,6 +81,7 @@ can't touch the archive ([D-22](decisions.md#d-22--nightly-database-backup-to-it
 | Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token), `/srv/fairtime/r2-read.env` (read-only R2 token), `/srv/fairtime/r2-backup.env` (backup-bucket token), `/srv/fairtime/healthchecks.env` (ping URLs); all root-only |
 | Loader | `/opt/fairtime-loader` (`run.sh`, `load.py`, `schema.sql`), systemd `fairtime-loader.timer`; local copy of the R2 files it uses in `/srv/fairtime/r2` |
 | Backup | `/opt/fairtime-backup` (`backup.sh`, `restore.sh`), systemd `fairtime-backup.timer`; newest dump also kept in `/srv/fairtime/backups` |
+| Tools on the host | rclone (rclone's own release, installed by stage 3), Python 3 with psycopg, Postgres client |
 | Build | `fairtime-server`: `bootstrap.sh` (stage 1), `stage2-tunnel.sh` (stage 2), `stage3-loader.sh` (stage 3), `stage4-backup.sh` (stage 4). All safe to re-run. |
 
 ## Database
