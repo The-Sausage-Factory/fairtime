@@ -32,7 +32,7 @@ flowchart LR
   sch -- releases --> gh
   cap -- copy --> r2[(Cloudflare R2<br/>bucket fairtime)]
   sch -- copy --> r2
-  r2 -. loader, to build .-> db
+  r2 -- loader<br/>07:25 + 19:00 UTC --> db
   subgraph fairtime-1 [Hetzner server fairtime-1]
     db[(PostgreSQL 17)]
     web[web app<br/>placeholder for now]

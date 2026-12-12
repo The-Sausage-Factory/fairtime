@@ -116,3 +116,25 @@ email, by one-time PIN. Zero Trust team domain `fairtime`, Free plan.
 ### D-19 · A master documentation repo (12 Dec 2026)
 **Decided:** `fairtime` holds the architecture, decisions, setup steps, runbooks and handover,
 linking the code repos. Each code repo keeps its own README for how its code works.
+
+### D-20 · How the loader fills the database (12 Dec 2026)
+**Decided:** One row per airing (channel, start), holding the **newest pull's view**; an airing
+that has gone out keeps the status from the last pull that listed it. An airing a newer pull
+should have listed but didn't is kept and marked `superseded`. A `pull` table records each day
+loaded. The XMLTV **descriptions, sub-titles, categories and episode numbers are joined in**, with
+a weighted full-text search column.
+**Why:** The newest view is what the app shows and what airtime is measured on; it is about
+6,000 new rows a day rather than 48,000. Every pull stays in R2, so the history of status changes
+can be loaded later if wanted. Descriptions are needed for drill-down and search.
+**Ruled out:** Every pull's view of every airing (about 17 million rows a year, mostly repeats of
+the same facts); statuses only (the app would need a second load for descriptions).
+
+### D-21 · The loader runs on the host, from a systemd timer (12 Dec 2026)
+**Decided:** `load.py` (Python, `python3-psycopg` from Ubuntu) and `rclone`, run by a systemd timer
+at 07:25 and 19:00 UTC, about 45 minutes after each Daily status run. It keeps a local copy of the
+R2 files it uses in `/srv/fairtime/r2`, and connects to PostgreSQL on 127.0.0.1. A day is reloaded
+only when its files' SHA-256 change.
+**Why:** No image to build or keep updated; the server already had rclone and the Postgres client.
+The local copy makes reloads and rebuilds fast and doesn't re-download.
+**Token:** its own **read-only** R2 token, bucket `fairtime` only, root-only on the server. The
+install script refuses a token that can write.

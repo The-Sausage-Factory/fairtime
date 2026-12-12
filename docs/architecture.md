@@ -21,7 +21,7 @@ That is why capture runs on its own and never depends on the server.
 | Capture | GitHub Actions, `fairtime-capture` | Fetches the full XMLTV pull at 05:17 and 16:47 UTC and stores the day's latest pull. After each run, the Episode guide job looks titles up on TVmaze and TheTVDB and updates the guide cache. |
 | Schedule analysis | GitHub Actions, `fairtime-schedules` | At 06:41 and 18:11 UTC, runs the status pipeline on the newest pull and writes status files, explorer files and the running "seen before" history. |
 | Archive | Cloudflare R2 bucket `fairtime` (and, for now, GitHub Releases) | The source of truth. Every workflow copies its release files to R2 when it finishes. |
-| Server | Hetzner Cloud CPX12 `fairtime-1`, Nuremberg | PostgreSQL 17, the web app (placeholder for now) and the Cloudflare tunnel, all in Docker. |
+| Server | Hetzner Cloud CPX12 `fairtime-1`, Nuremberg | PostgreSQL 17, the web app (placeholder for now) and the Cloudflare tunnel, all in Docker. The R2 loader, on the host, loads each day's files into PostgreSQL. |
 | Access | Cloudflare Tunnel and Access, domain `fairtime.org.uk` | The server connects out to Cloudflare; Access asks for email sign-in before anything reaches the server. |
 | Home node (later) | Sausage-NAS and Mac Studio | Freeview tuner recordings and transcription. Video stays at home. |
 
@@ -42,8 +42,9 @@ That is why capture runs on its own and never depends on the server.
 | 06:41 | Daily status (schedules) |
 | 16:47 | Archive EPG → Episode guide |
 | 18:11 | Daily status |
+| 07:25, 19:00 | R2 loader on `fairtime-1`: copy new files from R2, load them into PostgreSQL |
 
-Each job copies its outputs to R2 at the end. A failed scheduled run emails the repo owner.
+Each job copies its outputs to R2 at the end. A failed scheduled run emails the repo owner. The loader's runs are logged on the server (`load_run` table, journal); it doesn't alert yet.
 
 ## R2 layout
 
@@ -68,8 +69,25 @@ Keys follow the GitHub release tag and asset name: `<repo prefix>/<tag>/<asset>`
 | Firewall | ufw allows SSH (22) only; fail2ban on SSH |
 | Memory | 2 GB plus a 2 GB swap file |
 | Services | `/srv/fairtime/compose.yaml`: `db` (PostgreSQL 17 on 127.0.0.1:5432, data in `/srv/fairtime/pgdata`), `web` (nginx placeholder, to be replaced by the app), `tunnel` (cloudflared) |
-| Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token); both root-only |
-| Build | `fairtime-server`: `bootstrap.sh` (stage 1), `stage2-tunnel.sh` (stage 2). Both safe to re-run. |
+| Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token), `/srv/fairtime/r2-read.env` (read-only R2 token); all root-only |
+| Loader | `/opt/fairtime-loader` (`run.sh`, `load.py`, `schema.sql`), systemd `fairtime-loader.timer`; local copy of the R2 files it uses in `/srv/fairtime/r2` |
+| Build | `fairtime-server`: `bootstrap.sh` (stage 1), `stage2-tunnel.sh` (stage 2), `stage3-loader.sh` (stage 3). All safe to re-run. |
+
+## Database
+
+Loaded from R2 by the loader ([D-20](decisions.md#d-20--how-the-loader-fills-the-database-12-dec-2026)),
+so it can be rebuilt at any time with `run.sh --rebuild`.
+
+| Table | Holds |
+|---|---|
+| `airing` | One row per airing (channel, start): the newest pull's status, rule and confidence; network, show, scope, `count_once`; guide match; description, sub-title, categories, episode numbers; `first_pull`, `last_pull`; `superseded` if a newer pull dropped it; full-text `search` |
+| `channel` | Every channel: name, logo, kind, network |
+| `pull` | Each day loaded: files, SHA-256, time span, counts |
+| `region_channel` | Each viewer region's version of BBC One, BBC Two, ITV and Channel 4 |
+| `load_run` | Each loader run and its summary |
+
+Airtime uses `count_once and not superseded`. Hours for one viewer also need `region_channel`,
+since `count_once` counts every region's opt-outs once (BBC One sums to about 35 hours a day).
 
 ## Web access
 
@@ -87,7 +105,7 @@ browser → https://app.fairtime.org.uk
 | Raw listings | about 2 MB a pull, under 1 GB a year |
 | Episode-guide cache | about 16 MB |
 | Daily status and explorer files | 1–5 MB a day |
-| Database | a few GB a year (about 50,000 airings a day) |
+| Database | about 280 MB for the first four pulls (70,000 airings); about 6,000 new airings a day, a few GB a year with descriptions and the search index |
 
 ## Monthly running cost
 

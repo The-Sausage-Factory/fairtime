@@ -10,8 +10,13 @@ session. *Last updated: 12 December 2026.*
 - **Schedule analysis** gives every airing a status twice a day and writes the explorer data.
 - **R2** receives a copy of every release file after each run (since 11 Dec). Releases are still
   the primary copy.
-- **Server `fairtime-1`** is built (stages 1 and 2): PostgreSQL running but empty; a placeholder
-  page at https://app.fairtime.org.uk behind email sign-in, tested end to end.
+- **Server `fairtime-1`** is built (stages 1 and 2): PostgreSQL running; a placeholder page at
+  https://app.fairtime.org.uk behind email sign-in, tested end to end.
+- **R2 loader** (stage 3, fairtime-server `stage3-loader.sh` + `loader/`) is written and tested
+  against the real 9–12 Dec files on a local PostgreSQL: about 4 seconds a pull, 69,755 airings,
+  97% with descriptions, 784 marked superseded. **Not installed on the server yet** (step 1 below).
+  How it fills the database: [D-20](decisions.md#d-20--how-the-loader-fills-the-database-12-dec-2026),
+  [D-21](decisions.md#d-21--the-loader-runs-on-the-host-from-a-systemd-timer-12-dec-2026).
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
   doesn't refresh itself. Views: channel, region and day pickers; status mix; main-channel
@@ -20,8 +25,12 @@ session. *Last updated: 12 December 2026.*
 
 ## Next steps, in order
 
-1. **R2 loader on the server:** a daily job that fetches new files from R2 into PostgreSQL. Needs a
-   read-only R2 token for the server, stored root-only like `tunnel.env`.
+1. **Install the R2 loader (Ross):** create the read-only R2 token
+   ([Cloudflare setup](setup/cloudflare.md#read-only-token-for-the-server-loader-12-dec-2026)),
+   then run stage 3 from the
+   [fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-3-the-r2-loader-stage3-loadersh-loader)
+   and paste the summary back. Expect 4 pulls (9–12 Dec, or more by then) and about 70,000
+   airings. Then check the 19:00 run the next day: `journalctl -u fairtime-loader -e`.
 2. **Nightly database backup to R2** (pg_dump), with a token that can only write backups.
 3. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
@@ -43,6 +52,10 @@ session. *Last updated: 12 December 2026.*
 | Actions minutes | About 25 a day of 2,000 a month; watch as the guide cache grows. |
 | Region mapping | Channel Islands use ITV Meridian South; Channel 4 uses ad areas; Wales takes Channel 4 Midlands. May need correcting. |
 | Sign-in page name | Shows `little-resonance-f7c3`; cosmetic. |
+| Loader alerts | A failed loader run is only in the journal and `load_run`; nothing emails. Add an alert (e.g. a dead-man check) with the backup job. |
+| Status vs listings timing | The 06:41 status run uses the morning pull; capture's 16:47 run then replaces that day's XMLTV. Until 18:11 re-runs status, a few dozen airings (about 25 of 48,000) don't find their description. The 19:00 load fixes it. |
+| Feed time offset | Every time in the feed is `+0000` so far. Status files drop the offset; the loader takes it from the XMLTV, so British Summer Time should still load correctly, but check the first pull after 29 Mar 2027. |
+| Older day replaced | If a past day's status file is ever regenerated, the loader skips it and says so; run `run.sh --rebuild` ([runbook](runbooks.md#reload-the-database-from-r2)). |
 
 ## How we work
 
