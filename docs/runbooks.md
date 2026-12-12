@@ -45,8 +45,9 @@ Every stage is safe to re-run on the existing server. To rebuild from nothing: c
 server (see [Hetzner setup](setup/hetzner.md)) with your SSH key, then run the stages in order from
 the [fairtime-server](https://github.com/The-Sausage-Factory/fairtime-server) README: 1 and 2, then 3
 with the read-only R2 token (its first run loads every day from R2), 4 for backups and alerts, and
-5 for the web app. The database holds nothing that isn't in R2 until the app stores things people
-enter.
+5 for the web app. Everything the loader brings in can be rebuilt from R2, but **your genre and
+status edits (`show_override`, `show_override_log`) can't**: restore the latest backup after stage 5
+to get them back.
 
 ## Rotate the tunnel token
 
@@ -76,7 +77,7 @@ enter.
 `sudo /opt/fairtime-backup/restore.sh latest --yes` replaces the database with the newest one
 (or give a day, `2026-12-13`, or a month, `2026-12`). The loader is paused while it runs and
 catches up from R2 on its next run. Rebuilding from the archive (below) is the alternative for
-everything the loader brings in.
+everything the loader brings in. It isn't for your edits on the Shows page, which only the backup holds.
 
 On a rebuilt server: stages 1 to 4 first (stage 4 needs the same backup token), then restore.
 
