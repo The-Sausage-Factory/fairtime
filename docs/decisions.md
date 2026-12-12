@@ -191,13 +191,20 @@ on what exists ships something now and gives the new data a place to land.
 **Ruled out:** Waiting for genre and people data before building any of it; a separate app.
 
 ### D-27 · Programme types from the episode guide, then listing rules (12 Dec 2026)
-**Decided:** An airing's type (news, sport, drama, game show…) comes from its matched guide show's
-TVmaze `type` and `genres`, already in the guide cache. Where there's no match, listing rules fill
-in what they can (the known news and live lists, "Live" sport, films); anything else is
-*unclassified*, and its share is shown.
-**Why:** Free, already fetched, and honest about its gaps.
-**Ruled out:** TVmaze alone (too many gaps on UK daytime and regional shows); a paid feed before the
-free sources have been measured.
+**Decided:** Every **show** gets one genre: News, Sport, Game Show, Film, Drama, Comedy, Home and
+Garden, Entertainment, Documentary, Children's, Other, or Unclassified when nothing places it.
+In order: rolling-news channel; film status; children's channel; sport and news title rules; the
+matched guide show's TVmaze type and genres (or TheTVDB's genres), with home, property, garden and
+antiques titles as Home and Garden; then home and entertainment title rules; music channels are
+Other. fairtime-schedules keeps a running `show_genres.csv.gz` of every show's signals and
+reclassifies all of them each run; the loader replaces the `show_genre` table from it.
+**Why:** Free, already fetched, and honest about its gaps: Unclassified is kept apart from Other so
+the gap can be measured (9% of the main channels' hours on 9–12 Dec). Genre per show, not per
+airing, so a rule fix reaches the whole archive without reprocessing old pulls. Documentary and
+Children's were added to Ross's list: documentaries are about 5% of the main channels' hours, and
+children's channels need their own genre.
+**Ruled out:** TVmaze alone (too many gaps on UK daytime and regional shows); a genre column per
+airing; a paid feed before the free sources have been measured; folding documentaries into Other.
 
 ### D-28 · Presenters and guests: three sources, names kept unresolved (12 Dec 2026)
 **Decided:** Presenters from TVmaze cast lists, fetched with the episode guides
@@ -209,3 +216,16 @@ split from Media Round.
 stops a name clash (a presenter sharing an MP's name) becoming a false fact.
 **Ruled out:** Minting people from raw names; scraping broadcasters' pages before checking their
 terms and how stable they are.
+
+### D-29 · Five statuses; films Unknown until seen before (12 Dec 2026)
+**Decided:** The app shows five statuses: **Live** (live / new, live), **New** (new, channel
+marker, recent import, and latest-series episodes not seen before but with no guide date yet),
+**New to TV** (streamed first), **Repeat**, and **Unknown**. Film is a genre now, not a status: a
+film is Unknown until the same channel has an earlier airing of it that went out, then Repeat.
+The pipeline's detailed statuses are kept, and shown in the programme detail.
+**Why:** Fewer, plainer categories for reading the schedule. Counting "probably new" as New is
+right most of the time; the rule that decided it is still shown. Nothing tells us whether a film
+is a TV premiere, so Unknown is the honest answer until a film source is added.
+**Ruled out:** Films as Repeat by default (wrong for TV premieres); New to TV for a film's first
+appearance in the archive (over-counts while the archive is young); keeping "Probably new"
+separate.
