@@ -69,6 +69,28 @@ nothing that isn't in R2 until the app stores things people enter (nightly backu
    checks the token reads and can't write.
 3. Delete the old token.
 
+## Restore the database from a backup
+
+`sudo /opt/fairtime-backup/restore.sh` lists the backups in `fairtime-backups`.
+`sudo /opt/fairtime-backup/restore.sh latest --yes` replaces the database with the newest one
+(or give a day, `2026-12-13`, or a month, `2026-12`). The loader is paused while it runs and
+catches up from R2 on its next run. Rebuilding from the archive (below) is the alternative for
+everything the loader brings in.
+
+On a rebuilt server: stages 1 to 4 first (stage 4 needs the same backup token), then restore.
+
+## Rotate the backup token
+
+1. Cloudflare → R2 → API Tokens: a new **Object Read & Write** token for `fairtime-backups` only
+   ([Cloudflare setup](setup/cloudflare.md#backup-bucket-and-its-token-12-dec-2026)).
+2. Re-run stage 4 with just the two token values (leave the ping URLs out; they're kept).
+3. Delete the old token.
+
+## An alert email from Healthchecks.io
+
+See [what an alert means](setup/healthchecks.md#what-an-alert-means). After fixing, run the job by
+hand (`sudo systemctl start fairtime-loader` or `fairtime-backup`); the check turns green.
+
 ## Check the loader
 
 On the server: `systemctl list-timers fairtime-loader` (next run), `journalctl -u fairtime-loader -e`

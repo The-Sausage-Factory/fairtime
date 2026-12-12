@@ -42,9 +42,10 @@ That is why capture runs on its own and never depends on the server.
 | 06:41 | Daily status (schedules) |
 | 16:47 | Archive EPG → Episode guide |
 | 18:11 | Daily status |
+| 03:15 | Database backup on `fairtime-1` → R2 bucket `fairtime-backups` |
 | 07:25, 19:00 | R2 loader on `fairtime-1`: copy new files from R2, load them into PostgreSQL |
 
-Each job copies its outputs to R2 at the end. A failed scheduled run emails the repo owner. The loader's runs are logged on the server (`load_run` table, journal); it doesn't alert yet.
+Each job copies its outputs to R2 at the end. A failed scheduled run emails the repo owner. The loader and the backup report each run to Healthchecks.io, which emails if one fails or doesn't happen ([D-23](decisions.md#d-23--alerts-through-healthchecksio-12-dec-2026)).
 
 ## R2 layout
 
@@ -58,6 +59,14 @@ Each job copies its outputs to R2 at the end. A failed scheduled run emails the 
 
 Keys follow the GitHub release tag and asset name: `<repo prefix>/<tag>/<asset>`.
 
+Database backups are in a separate bucket, **`fairtime-backups`**, so the server's backup token
+can't touch the archive ([D-22](decisions.md#d-22--nightly-database-backup-to-its-own-r2-bucket-12-dec-2026)):
+
+| Key | What | Kept |
+|---|---|---|
+| `daily/fairtime_YYYY-MM-DD.dump` | `pg_dump -Fc` of the whole database | 7 days |
+| `monthly/fairtime_YYYY-MM.dump` | The first backup of each month | 6 months |
+
 ## Server `fairtime-1`
 
 | Item | Detail |
@@ -69,9 +78,10 @@ Keys follow the GitHub release tag and asset name: `<repo prefix>/<tag>/<asset>`
 | Firewall | ufw allows SSH (22) only; fail2ban on SSH |
 | Memory | 2 GB plus a 2 GB swap file |
 | Services | `/srv/fairtime/compose.yaml`: `db` (PostgreSQL 17 on 127.0.0.1:5432, data in `/srv/fairtime/pgdata`), `web` (nginx placeholder, to be replaced by the app), `tunnel` (cloudflared) |
-| Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token), `/srv/fairtime/r2-read.env` (read-only R2 token); all root-only |
+| Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token), `/srv/fairtime/r2-read.env` (read-only R2 token), `/srv/fairtime/r2-backup.env` (backup-bucket token), `/srv/fairtime/healthchecks.env` (ping URLs); all root-only |
 | Loader | `/opt/fairtime-loader` (`run.sh`, `load.py`, `schema.sql`), systemd `fairtime-loader.timer`; local copy of the R2 files it uses in `/srv/fairtime/r2` |
-| Build | `fairtime-server`: `bootstrap.sh` (stage 1), `stage2-tunnel.sh` (stage 2), `stage3-loader.sh` (stage 3). All safe to re-run. |
+| Backup | `/opt/fairtime-backup` (`backup.sh`, `restore.sh`), systemd `fairtime-backup.timer`; newest dump also kept in `/srv/fairtime/backups` |
+| Build | `fairtime-server`: `bootstrap.sh` (stage 1), `stage2-tunnel.sh` (stage 2), `stage3-loader.sh` (stage 3), `stage4-backup.sh` (stage 4). All safe to re-run. |
 
 ## Database
 
@@ -112,7 +122,8 @@ browser → https://app.fairtime.org.uk
 | Item | Cost |
 |---|---|
 | Hetzner CPX12 | €13.79 incl. VAT |
-| Cloudflare R2 | free under 10 GB-month |
+| Cloudflare R2 | free under 10 GB-month (archive plus backups; a backup is about 7 MB now) |
+| Healthchecks.io (Hobbyist) | free |
 | Cloudflare Tunnel and Access (Free plan) | free |
 | GitHub Actions | free within 2,000 minutes a month (about 750 used) |
 | Domain `fairtime.org.uk` | yearly registry fee, at cost |

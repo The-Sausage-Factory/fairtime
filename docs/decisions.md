@@ -138,3 +138,21 @@ only when its files' SHA-256 change.
 The local copy makes reloads and rebuilds fast and doesn't re-download.
 **Token:** its own **read-only** R2 token, bucket `fairtime` only, root-only on the server. The
 install script refuses a token that can write.
+
+### D-22 · Nightly database backup to its own R2 bucket (12 Dec 2026)
+**Decided:** `pg_dump -Fc` at 03:15 UTC to the bucket `fairtime-backups`, with a Read & Write token
+limited to that bucket. 7 daily copies and 6 monthly ones; the job deletes older copies itself.
+The dump is checked with `pg_restore --list` before upload; `restore.sh` puts one back.
+**Why:** R2 tokens can be limited to buckets but not to folders, so a backup token for the
+`fairtime` bucket could also change the archive. Today everything in the database can be rebuilt
+from R2, so the backup mainly saves a rebuild; it becomes essential once the app stores what
+people enter. Short retention keeps R2 under its free 10 GB as the database grows.
+**Ruled out:** A `backups/` folder in the archive bucket (the token risk above).
+
+### D-23 · Alerts through Healthchecks.io (12 Dec 2026)
+**Decided:** The loader and the backup ping Healthchecks.io (free Hobbyist plan) at the start and
+end of each run, with the exit status and log tail. Each check has the job's cron schedule and an
+hour's grace; it emails Ross if a run fails or doesn't arrive.
+**Why:** It also catches the server being off or a timer not firing, which a script sending its
+own email can't. The server needs no mail setup.
+**Ruled out:** No alerts (failures would sit unseen in the journal).

@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (evening).*
+session. *Last updated: 12 December 2026 (evening, backup and alerts written).*
 
 ## State
 
@@ -18,6 +18,11 @@ session. *Last updated: 12 December 2026 (evening).*
   174 MB. Runs at 07:25 and 19:00 UTC.
   How it fills the database: [D-20](decisions.md#d-20--how-the-loader-fills-the-database-12-dec-2026),
   [D-21](decisions.md#d-21--the-loader-runs-on-the-host-from-a-systemd-timer-12-dec-2026).
+- **Backup and alerts** (stage 4, fairtime-server `stage4-backup.sh` + `backup/`) are written and
+  tested locally (dump 6.6 MB; restore into a damaged database put back all 69,755 airings;
+  failure and success pings reach Healthchecks). **Not installed yet** (step 1 below).
+  [D-22](decisions.md#d-22--nightly-database-backup-to-its-own-r2-bucket-12-dec-2026),
+  [D-23](decisions.md#d-23--alerts-through-healthchecksio-12-dec-2026).
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
   doesn't refresh itself. Views: channel, region and day pickers; status mix; main-channel
@@ -26,10 +31,15 @@ session. *Last updated: 12 December 2026 (evening).*
 
 ## Next steps, in order
 
-1. **Check the first scheduled loader runs** (12 Dec 19:00, 13 Dec 07:25): `journalctl -u
-   fairtime-loader -e`. The 19:00 run should reload 12 Dec (replaced by the 18:11 status run) and
-   13 Dec's run should add a fifth pull.
-2. **Nightly database backup to R2** (pg_dump), with a token that can only write backups.
+1. **Install backup and alerts (Ross):** create the `fairtime-backups` bucket and its token
+   ([Cloudflare setup](setup/cloudflare.md#backup-bucket-and-its-token-12-dec-2026)) and the two
+   Healthchecks.io checks ([Healthchecks setup](setup/healthchecks.md)); re-run stage 3 with the
+   current `loader/`; run stage 4
+   ([fairtime-server README](https://github.com/The-Sausage-Factory/fairtime-server#stage-4-nightly-backup-and-alerts-stage4-backupsh-backup));
+   paste the summary back. Both checks should go green.
+2. **Check the first scheduled runs:** loader 19:00 (should reload 12 Dec, replaced by the 18:11
+   status run) and 07:25 (adds 13 Dec); backup 03:15. Healthchecks shows each; details in
+   `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
 3. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
 4. **The web app** at app.fairtime.org.uk, replacing the `web` placeholder (same service name,
@@ -50,7 +60,6 @@ session. *Last updated: 12 December 2026 (evening).*
 | Actions minutes | About 25 a day of 2,000 a month; watch as the guide cache grows. |
 | Region mapping | Channel Islands use ITV Meridian South; Channel 4 uses ad areas; Wales takes Channel 4 Midlands. May need correcting. |
 | Sign-in page name | Shows `little-resonance-f7c3`; cosmetic. |
-| Loader alerts | A failed loader run is only in the journal and `load_run`; nothing emails. Add an alert (e.g. a dead-man check) with the backup job. |
 | Status vs listings timing | The 06:41 status run uses the morning pull; capture's 16:47 run then replaces that day's XMLTV. Until 18:11 re-runs status, a few dozen airings (about 25 of 48,000) don't find their description. The 19:00 load fixes it. |
 | Feed time offset | Every time in the feed is `+0000` so far. Status files drop the offset; the loader takes it from the XMLTV, so British Summer Time should still load correctly, but check the first pull after 29 Mar 2027. |
 | Older day replaced | If a past day's status file is ever regenerated, the loader skips it and says so; run `run.sh --rebuild` ([runbook](runbooks.md#reload-the-database-from-r2)). |
