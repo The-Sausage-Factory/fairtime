@@ -229,3 +229,19 @@ is a TV premiere, so Unknown is the honest answer until a film source is added.
 **Ruled out:** Films as Repeat by default (wrong for TV premieres); New to TV for a film's first
 appearance in the archive (over-counts while the archive is young); keeping "Probably new"
 separate.
+
+### D-30 · Your genre and status edits, kept in the app's own tables (12 Dec 2026)
+**Decided:** The Shows page lets Ross set a show's **genre** and **status**. A genre replaces the
+automatic one everywhere in the app. A status (Live, New, New to TV, Repeat) fills in only the
+show's airings the pipeline left Unknown, including films not yet seen before on that channel;
+airings with a real signal keep theirs. Edits are stored in the database, in the app's own tables
+`show_override` (the current edit per show) and `show_override_log` (every change, with the
+Cloudflare Access email and time), created by stage 5 from fairtime-server `web/schema.sql`.
+`fairtime_web` gets write access to those two tables only (this narrows D-25: the listings stay
+read-only, and stage 5 checks both). The loader never touches them, and `--rebuild` keeps them.
+**Why:** Fix what the classifier gets wrong, and fill status gaps, without waiting for pipeline
+changes, while keeping the pipeline's own answer visible ("(auto)") and every change accountable.
+Filling Unknown only means an edit can't hide a real new-or-repeat signal.
+**Ruled out:** A status edit replacing every airing's status; feeding edits back to
+fairtime-schedules through R2 (nothing but the app reads genres yet); edits in a file in GitHub.
+**Consequence:** the edits exist only in the database and its nightly backup, not in R2.

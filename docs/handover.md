@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (late evening: channel page merged; genres and five statuses written).*
+session. *Last updated: 12 December 2026 (late evening: genres live; Shows page written).*
 
 ## State
 
@@ -42,14 +42,19 @@ session. *Last updated: 12 December 2026 (late evening: channel page merged; gen
   the main channels compared over the same days; every show with its genre; regional versions' own
   programmes; late schedule changes, with retimes kept apart. Presenters and guests are a
   placeholder ([D-26](decisions.md#d-26--a-channel-page-for-any-range-of-days-12-dec-2026)).
-- **Genres and five statuses** are **written and tested, not yet merged**: fairtime-schedules PR #1
-  (`pipeline/genre.py`, a running `show_genres.csv.gz`) and fairtime-server PR #8 (loader
-  `show_genre` table; the app's five statuses and genre views). Every show gets one of News, Sport,
-  Game Show, Film, Drama, Comedy, Home and Garden, Entertainment, Documentary, Children's, Other or
-  Unclassified ([D-27](decisions.md#d-27--programme-types-from-the-episode-guide-then-listing-rules-12-dec-2026));
-  statuses become Live, New, New to TV, Repeat, Unknown
-  ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)). On the real
-  9–12 Dec files, 91% of the main channels' hours get a genre.
+- **Genres and five statuses** are **live** (12 Dec 2026; fairtime-schedules PR #1, fairtime-server
+  PR #8): every show gets one of News, Sport, Game Show, Film, Drama, Comedy, Home and Garden,
+  Entertainment, Documentary, Children's, Other or Unclassified
+  ([D-27](decisions.md#d-27--programme-types-from-the-episode-guide-then-listing-rules-12-dec-2026));
+  statuses are Live, New, New to TV, Repeat, Unknown
+  ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)). The
+  first `show_genres.csv.gz` was built at 22:12 UTC on 12 Dec.
+- **Shows page** (`/shows`, fairtime-server PR #9) is **written and tested, not yet deployed**:
+  every show that has gone out, searched, filtered and sorted, with **your genre and status** per
+  show, set in its row or for ticked shows together
+  ([D-30](decisions.md#d-30--your-genre-and-status-edits-kept-in-the-apps-own-tables-12-dec-2026)).
+  Edits live in `show_override` and `show_override_log`, the only tables the app may write.
+  **They exist only in the database and its nightly backup, not in R2.**
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
   doesn't refresh itself; the web app replaces it once installed. Views: channel, region and day pickers; status mix; main-channel
@@ -63,16 +68,11 @@ session. *Last updated: 12 December 2026 (late evening: channel page merged; gen
    `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
 2. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
-3. **Deploy genres and the five statuses,** in this order:
-   1. merge fairtime-schedules PR #1, then run **Actions → Daily status → Run workflow** once: it
-      builds `show_genres.csv.gz` from every earlier status file, saves release `genres` and copies
-      it to R2;
-   2. merge fairtime-server PR #8; update the loader (stage 3: the `scp` line, then the `ssh` line
-      without R2 values) and the web app (stage 5, the
-      [runbook](runbooks.md#update-or-check-the-web-app));
-   3. open https://app.fairtime.org.uk/channel/bbc-one: Programme types should list genres, not
-      only Unclassified.
-4. **Improve genre coverage:** films the listings don't mark (e.g. *Indiana Jones and the Dial of
+3. **Deploy the Shows page:** merge fairtime-server PR #9, then re-run stage 5 (the
+   [runbook](runbooks.md#update-or-check-the-web-app)); it now also creates the edits tables and
+   checks the app can save edits but still can't change the listings. Then open
+   https://app.fairtime.org.uk/shows.
+4. **Improve genre coverage:** the Shows page's *Unclassified* filter is the work list. Films the listings don't mark (e.g. *Indiana Jones and the Dial of
    Destiny* on ITV1) and one-off documentaries are the main Unclassified hours; a film source
    would also give films a proper New to TV / Repeat status.
 5. **Presenters and guests**
@@ -90,6 +90,7 @@ session. *Last updated: 12 December 2026 (late evening: channel page merged; gen
 |---|---|
 | Law & Order on 5USA | About 7% "probably new" after the guide fix. Capture's overseas lookup should find the US show from the 13 Dec runs; check it. |
 | Columbo, Jesse Stone, The X-Files | Now "unknown" instead of "repeat": their guide match came from part of the title, so they need an episode match ([D-10](decisions.md#d-10--reject-guide-matches-that-cant-be-right-10-dec-2026)). |
+| Edits not in R2 | Your genre and status edits are only in the database and the nightly backup. Keep the backup alerts on; consider exporting `show_override` to R2 if they grow. |
 | Films as Unknown | By choice ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)), so Unknown grows: Channel 5 is 43% Unknown in the week from 12 Dec. Falls as films are shown again on the same channel. |
 | TheTVDB "films" | Some specials TheTVDB lists as films (e.g. *Mary Berry's Christmas Countdown*) get genre Film when TVmaze doesn't know them. |
 | ITV1 London label | The region map labels ITV1's London version `ITV1London` (no space), so pages show that. Cosmetic; fix in `explorer_regions.csv`. |
