@@ -156,3 +156,24 @@ hour's grace; it emails Ross if a run fails or doesn't arrive.
 **Why:** It also catches the server being off or a timer not firing, which a script sending its
 own email can't. The server needs no mail setup.
 **Ruled out:** No alerts (failures would sit unseen in the journal).
+
+### D-24 · The web app: Python, rendered on the server, with htmx (12 Dec 2026)
+**Decided:** FastAPI and Jinja templates, with htmx so the controls update the page in place; charts
+are SVG drawn on the server. One page, the schedule explorer's views first, every view held in the
+address bar. It runs as the `web` service (one worker, 384 MB limit), built on the server from
+fairtime-server `web/` by `stage5-web.sh`.
+**Why:** Same language as the loader and the pipelines; no JavaScript build or second toolchain; small
+enough for the 2 GB server. The explorer's rules carry over as SQL and Python.
+**Ruled out:** Node/SvelteKit (a second language and a build step for a few views); Metabase or Grafana
+(quick charts, but about 1 GB of memory and little control over views like the week strip).
+
+### D-25 · The app reads the database through a read-only role (12 Dec 2026)
+**Decided:** The app connects as `fairtime_web`, which can only `SELECT` (granted on every table, and
+by default on tables created later), defaults to read-only transactions and a 20-second statement
+limit. Its password is generated on the server into `/srv/fairtime/web.env`, root only. The install
+script checks the role can't create or change a table.
+**Why:** A fault in the web app can't change or delete the listings. The loader keeps the `fairtime`
+user.
+**Ruled out:** The app using the `fairtime` user. When the app comes to store what people enter, that
+gets its own tables and grants.
+

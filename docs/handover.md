@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (evening, backup and alerts installed).*
+session. *Last updated: 12 December 2026 (late evening, web app written).*
 
 ## State
 
@@ -27,9 +27,19 @@ session. *Last updated: 12 December 2026 (evening, backup and alerts installed).
   got "501 Not Implemented" from R2 (see [Hetzner setup](setup/hetzner.md#building-the-server)).
   [D-22](decisions.md#d-22--nightly-database-backup-to-its-own-r2-bucket-12-dec-2026),
   [D-23](decisions.md#d-23--alerts-through-healthchecksio-12-dec-2026).
+- **Web app** (stage 5, fairtime-server `stage5-web.sh` + `web/`) is **written and tested, not yet
+  installed**: the schedule explorer's views on the live database (channel, region, week and day
+  pickers; status tiles; main-channel comparison; week strip; day schedule with "how was this
+  decided"; biggest programmes; show drill-down). FastAPI with htmx, rendered on the server
+  ([D-24](decisions.md#d-24--the-web-app-python-rendered-on-the-server-with-htmx-12-dec-2026)),
+  reading through the read-only role `fairtime_web`
+  ([D-25](decisions.md#d-25--the-app-reads-the-database-through-a-read-only-role-12-dec-2026)).
+  Checked against the real 9–12 Dec files: figures match a direct SQL count; every view answers
+  in under 0.2 s. The Docker image itself hasn't been built yet (no Docker in Claude's workspace);
+  the stage 5 script builds it on the server and checks the page.
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
-  doesn't refresh itself. Views: channel, region and day pickers; status mix; main-channel
+  doesn't refresh itself; the web app replaces it once installed. Views: channel, region and day pickers; status mix; main-channel
   comparison; week strip; day schedule with "how was this decided"; biggest programmes; show
   drill-down.
 
@@ -40,8 +50,9 @@ session. *Last updated: 12 December 2026 (evening, backup and alerts installed).
    `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
 2. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
-3. **The web app** at app.fairtime.org.uk, replacing the `web` placeholder (same service name,
-   port 80), starting from the explorer's views and reading PostgreSQL.
+3. **Install the web app:** merge the fairtime-server `web-app` PR, then run stage 5 (two lines in
+   the fairtime-server README) and open https://app.fairtime.org.uk. Then: search, trends over time,
+   and a page for the loader's runs.
 4. **Sausage-NAS** nightly copy of the R2 bucket.
 5. Then programme selection, and a content-capture proof of concept (Freeview tuner on
    Sausage-NAS, transcription on the Mac Studio).

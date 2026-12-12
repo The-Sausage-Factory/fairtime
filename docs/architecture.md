@@ -21,7 +21,7 @@ That is why capture runs on its own and never depends on the server.
 | Capture | GitHub Actions, `fairtime-capture` | Fetches the full XMLTV pull at 05:17 and 16:47 UTC and stores the day's latest pull. After each run, the Episode guide job looks titles up on TVmaze and TheTVDB and updates the guide cache. |
 | Schedule analysis | GitHub Actions, `fairtime-schedules` | At 06:41 and 18:11 UTC, runs the status pipeline on the newest pull and writes status files, explorer files and the running "seen before" history. |
 | Archive | Cloudflare R2 bucket `fairtime` (and, for now, GitHub Releases) | The source of truth. Every workflow copies its release files to R2 when it finishes. |
-| Server | Hetzner Cloud CPX12 `fairtime-1`, Nuremberg | PostgreSQL 17, the web app (placeholder for now) and the Cloudflare tunnel, all in Docker. The R2 loader, on the host, loads each day's files into PostgreSQL. |
+| Server | Hetzner Cloud CPX12 `fairtime-1`, Nuremberg | PostgreSQL 17, the web app (the schedule explorer, read-only on the database) and the Cloudflare tunnel, all in Docker. The R2 loader, on the host, loads each day's files into PostgreSQL. |
 | Access | Cloudflare Tunnel and Access, domain `fairtime.org.uk` | The server connects out to Cloudflare; Access asks for email sign-in before anything reaches the server. |
 | Home node (later) | Sausage-NAS and Mac Studio | Freeview tuner recordings and transcription. Video stays at home. |
 
@@ -77,7 +77,7 @@ can't touch the archive ([D-22](decisions.md#d-22--nightly-database-backup-to-it
 | Login | `ssh fairtime@46.224.29.186`; SSH keys only, no passwords; root also key only |
 | Firewall | ufw allows SSH (22) only; fail2ban on SSH |
 | Memory | 2 GB plus a 2 GB swap file |
-| Services | `/srv/fairtime/compose.yaml`: `db` (PostgreSQL 17 on 127.0.0.1:5432, data in `/srv/fairtime/pgdata`), `web` (nginx placeholder, to be replaced by the app), `tunnel` (cloudflared) |
+| Services | `/srv/fairtime/compose.yaml`: `db` (PostgreSQL 17 on 127.0.0.1:5432, data in `/srv/fairtime/pgdata`), `web` (the Fairtime app: FastAPI, built from fairtime-server `web/`, connecting as the read-only role `fairtime_web`), `tunnel` (cloudflared) |
 | Secrets on the server | `/srv/fairtime/.env` (database password), `/srv/fairtime/tunnel.env` (tunnel token), `/srv/fairtime/r2-read.env` (read-only R2 token), `/srv/fairtime/r2-backup.env` (backup-bucket token), `/srv/fairtime/healthchecks.env` (ping URLs); all root-only |
 | Loader | `/opt/fairtime-loader` (`run.sh`, `load.py`, `schema.sql`), systemd `fairtime-loader.timer`; local copy of the R2 files it uses in `/srv/fairtime/r2` |
 | Backup | `/opt/fairtime-backup` (`backup.sh`, `restore.sh`), systemd `fairtime-backup.timer`; newest dump also kept in `/srv/fairtime/backups` |
@@ -106,7 +106,7 @@ since `count_once` counts every region's opt-outs once (BBC One sums to about 35
 browser → https://app.fairtime.org.uk
         → Cloudflare Access (application "Fairtime", policy "Ross": allow Ross's email, one-time PIN)
         → Cloudflare Tunnel "fairtime-1" (published route app.fairtime.org.uk → http://web:80)
-        → cloudflared on fairtime-1 → web container
+        → cloudflared on fairtime-1 → web container (the app) → PostgreSQL as fairtime_web (read only)
 ```
 
 ## Data sizes (Dec 2026)

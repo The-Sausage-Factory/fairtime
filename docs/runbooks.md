@@ -41,11 +41,12 @@ To remove a computer, delete its key on GitHub and its line from
 
 ## Re-run or rebuild the server
 
-Both stages are safe to re-run on the existing server. To rebuild from nothing: create a new
-server (see [Hetzner setup](setup/hetzner.md)) with your SSH key, then run stage 1 and stage 2
-from the [fairtime-server](https://github.com/The-Sausage-Factory/fairtime-server) README, then
-stage 3 with the read-only R2 token: its first run loads every day from R2. The database holds
-nothing that isn't in R2 until the app stores things people enter (nightly backup to come).
+Every stage is safe to re-run on the existing server. To rebuild from nothing: create a new
+server (see [Hetzner setup](setup/hetzner.md)) with your SSH key, then run the stages in order from
+the [fairtime-server](https://github.com/The-Sausage-Factory/fairtime-server) README: 1 and 2, then 3
+with the read-only R2 token (its first run loads every day from R2), 4 for backups and alerts, and
+5 for the web app. The database holds nothing that isn't in R2 until the app stores things people
+enter.
 
 ## Rotate the tunnel token
 
@@ -97,6 +98,14 @@ On the server: `systemctl list-timers fairtime-loader` (next run), `journalctl -
 (last run's output), or in the database:
 `select id, ok, finished_at, summary from load_run order by id desc limit 3;`
 Run it now with `sudo systemctl start fairtime-loader`.
+
+## Update or check the web app
+
+From your Mac, in the fairtime-server folder: `scp -rq web fairtime@46.224.29.186:/tmp/fairtime-web`
+then `ssh fairtime@46.224.29.186 "sudo bash -s" < stage5-web.sh`. It rebuilds the image and checks
+the page answers. On the server, `sudo docker compose -f /srv/fairtime/compose.yaml ps web` shows its
+health and `... logs --tail 50 web` its log. If the page says the database has no listings, check
+the loader. The app reads through `fairtime_web`, which can't change anything.
 
 ## Reload the database from R2
 
