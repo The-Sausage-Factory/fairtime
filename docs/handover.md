@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (late evening, web app live; channel page written).*
+session. *Last updated: 12 December 2026 (late evening: channel page merged; genres and five statuses written).*
 
 ## State
 
@@ -37,13 +37,19 @@ session. *Last updated: 12 December 2026 (late evening, web app live; channel pa
   Checked against the real 9–12 Dec files: figures match a direct SQL count; every view answers
   in under 0.2 s. The Docker image itself hasn't been built yet (no Docker in Claude's workspace);
   the stage 5 script builds it on the server and checks the page.
-- **Channel page** (`/channel/<channel>`, fairtime-server PR #6) is **written and tested, not yet
-  deployed**: one network over any range of days, with presets; hours by status per day or week;
-  time-of-day mix; the main channels compared over the same days; every show with its usual slot;
-  regional versions' own programmes; late schedule changes, with retimes kept apart. Programme
-  types and presenters/guests are placeholders until that data is captured
-  ([D-26](decisions.md#d-26--a-channel-page-for-any-range-of-days-12-dec-2026)). Checked against
-  the real 9–12 Dec files: its hours match the explorer's for the same week.
+- **Channel page** (`/channel/<channel>`, merged in fairtime-server PR #6): one network over any
+  range of days, with presets; hours by status per day or week; time-of-day mix; programme types;
+  the main channels compared over the same days; every show with its genre; regional versions' own
+  programmes; late schedule changes, with retimes kept apart. Presenters and guests are a
+  placeholder ([D-26](decisions.md#d-26--a-channel-page-for-any-range-of-days-12-dec-2026)).
+- **Genres and five statuses** are **written and tested, not yet merged**: fairtime-schedules PR #1
+  (`pipeline/genre.py`, a running `show_genres.csv.gz`) and fairtime-server PR #8 (loader
+  `show_genre` table; the app's five statuses and genre views). Every show gets one of News, Sport,
+  Game Show, Film, Drama, Comedy, Home and Garden, Entertainment, Documentary, Children's, Other or
+  Unclassified ([D-27](decisions.md#d-27--programme-types-from-the-episode-guide-then-listing-rules-12-dec-2026));
+  statuses become Live, New, New to TV, Repeat, Unknown
+  ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)). On the real
+  9–12 Dec files, 91% of the main channels' hours get a genre.
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
   doesn't refresh itself; the web app replaces it once installed. Views: channel, region and day pickers; status mix; main-channel
@@ -57,14 +63,18 @@ session. *Last updated: 12 December 2026 (late evening, web app live; channel pa
    `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
 2. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
-3. **Deploy the channel page:** merge fairtime-server PR #6, then re-run stage 5 (the
-   [runbook](runbooks.md#update-or-check-the-web-app)) and open
-   https://app.fairtime.org.uk/channel/bbc-one.
-4. **Programme types** for the channel page
-   ([D-27](decisions.md#d-27--programme-types-from-the-episode-guide-then-listing-rules-12-dec-2026)):
-   fairtime-schedules writes each airing's type from the guide cache's TVmaze `type` and `genres`
-   (already fetched), with listing rules for news, live sport and films; the loader adds the
-   columns; the page shows hours and share by type, with the unclassified share.
+3. **Deploy genres and the five statuses,** in this order:
+   1. merge fairtime-schedules PR #1, then run **Actions → Daily status → Run workflow** once: it
+      builds `show_genres.csv.gz` from every earlier status file, saves release `genres` and copies
+      it to R2;
+   2. merge fairtime-server PR #8; update the loader (stage 3: the `scp` line, then the `ssh` line
+      without R2 values) and the web app (stage 5, the
+      [runbook](runbooks.md#update-or-check-the-web-app));
+   3. open https://app.fairtime.org.uk/channel/bbc-one: Programme types should list genres, not
+      only Unclassified.
+4. **Improve genre coverage:** films the listings don't mark (e.g. *Indiana Jones and the Dial of
+   Destiny* on ITV1) and one-off documentaries are the main Unclassified hours; a film source
+   would also give films a proper New to TV / Repeat status.
 5. **Presenters and guests**
    ([D-28](decisions.md#d-28--presenters-and-guests-three-sources-names-kept-unresolved-12-dec-2026)):
    capture fetches TVmaze cast with the guide (`embed[]=cast`, no extra calls); a name finder on
@@ -80,6 +90,8 @@ session. *Last updated: 12 December 2026 (late evening, web app live; channel pa
 |---|---|
 | Law & Order on 5USA | About 7% "probably new" after the guide fix. Capture's overseas lookup should find the US show from the 13 Dec runs; check it. |
 | Columbo, Jesse Stone, The X-Files | Now "unknown" instead of "repeat": their guide match came from part of the title, so they need an episode match ([D-10](decisions.md#d-10--reject-guide-matches-that-cant-be-right-10-dec-2026)). |
+| Films as Unknown | By choice ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)), so Unknown grows: Channel 5 is 43% Unknown in the week from 12 Dec. Falls as films are shown again on the same channel. |
+| TheTVDB "films" | Some specials TheTVDB lists as films (e.g. *Mary Berry's Christmas Countdown*) get genre Film when TVmaze doesn't know them. |
 | ITV1 London label | The region map labels ITV1's London version `ITV1London` (no space), so pages show that. Cosmetic; fix in `explorer_regions.csv`. |
 | Truncated titles | Feed titles cut off (e.g. "MOTD Live: Women's Super…") appear as separate shows. |
 | Archive gap | 18 and 20 June 2026 are mentioned in capture's README but aren't archived. The archive starts 8 Dec 2026. |
