@@ -290,3 +290,23 @@ network could send it); Postgres row-level security (one database role serves ev
 editor and viewer roles; deleting users (the log must always name a real person).
 **Later:** adding people to the Access policy is by hand; the Users page could do it through the
 Cloudflare API.
+
+### D-33 · One page shell: top bar, sticky filters, summary first, detail in tabs (13 Dec 2026)
+**Decided:** every page shares one shell (fairtime-server `web/app/templates/_base.html`). A top
+bar holds the sections, Overview, Channels, Shows and Admin, showing only those a person's plan and
+role allow (Basic: Shows; Admin: admins only), with data freshness and an account menu (who you
+are, role and plan, sign out) on the right. Admin sits in the top bar, not in the account menu
+(Ross, 13 Dec); until the Admin area exists it opens Needs review, which is now admins only. Under
+it, a sticky filter bar holds the page's channel, region and time controls in the same place on
+every page. Overview and channel pages open with a sentence and summary tiles; the overview keeps
+its two glance charts; everything deeper is a tab, carried in the address as `?tab=`, so each tab
+can be linked and only the open one is drawn. An "On this page" index runs down the left (a row of
+chips on a phone). Wireframes: https://claude.ai/artifact/Et1Dsiu1Xhp7LoBoMNxvGV; sitemap:
+https://claude.ai/artifact/V3ZTbSHoY3iy9rTB9DksSm
+**Why:** the explorer did seven jobs on one long page, the channel page had no link to it, and the
+nav had two links. Tabs keep each page short without new pages yet, and keep htmx and no JS build
+(D-24).
+**Ruled out:** an Admin section inside the account menu; showing Pro-only parts locked to Basic
+(they're hidden: D-32); a sticky filter bar on phones (it would cover too much).
+**Later:** the sitemap's own pages (channel list, show page, programme pages, the Admin area) replace
+the tabs that stand in for them; Channels opens BBC One until the channel list exists.
