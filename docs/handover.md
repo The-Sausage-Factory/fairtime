@@ -41,6 +41,11 @@ session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Nee
   deployed: run stage 5): a top bar (Overview, Channels, Shows, Admin, by plan and role), a sticky
   filter bar, an "On this page" index, and summary first with detail in tabs on the overview and
   channel pages ([D-33](decisions.md#d-33--one-page-shell-top-bar-sticky-filters-summary-first-detail-in-tabs-13-dec-2026)).
+- **Overview as an all-channels dashboard** (fairtime-server PR for D-34, not yet deployed: run
+  stage 5 once merged): `/` shows total hours, Repeat/Live/New/Unknown shares, unique shows and
+  unique programmes for every channel over the last 7 days, with no channel picker; the old
+  one-channel view is at `/explore`
+  ([D-34](decisions.md#d-34--the-overview-is-an-all-channels-dashboard-the-explorer-moves-to-explore-13-dec-2026)).
 - **Channel page** (`/channel/<channel>`, merged in fairtime-server PR #6): one network over any
   range of days, with presets; hours by status per day or week; time-of-day mix; programme types;
   the main channels compared over the same days; every show with its genre; regional versions' own
