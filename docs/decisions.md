@@ -310,3 +310,21 @@ nav had two links. Tabs keep each page short without new pages yet, and keep htm
 (they're hidden: D-32); a sticky filter bar on phones (it would cover too much).
 **Later:** the sitemap's own pages (channel list, show page, programme pages, the Admin area) replace
 the tabs that stand in for them; Channels opens BBC One until the channel list exists.
+
+### D-34 · The Overview is an all-channels dashboard; the explorer moves to /explore (13 Dec 2026)
+**Decided:** the Overview (`/`) shows headline figures for every TV channel together over the last
+7 whole days (UK time, up to yesterday): total hours broadcast; Repeat, Live, New and Status unknown
+as shares of those hours (New to TV shown under New, so the five add up to 100%); unique shows; and
+unique programmes. It has no channel, region or week picker: one channel in depth is the Channels
+page (Ross, 13 Dec). Each programme counts once per network (`count_once`): regional and HD copies
+and +1 channels aren't counted again, a regional opt-out is. A show is a title without listings
+markers; a programme is one episode of a show, by episode number, else episode title, and a show
+with neither (most news) counts as one programme. The old Overview, one channel's week with the day
+schedule, biggest shows and Find a show, moves unchanged to `/explore`; an old `/?network=…`
+address redirects there, and the Shows and channel pages' show links point there.
+**Why:** the Overview was one channel's page under another name, so it duplicated Channels and
+gave no picture of everything at once.
+**Ruled out:** a rolling 7×24 hours (the figures would change through the day); the region's view
+of each channel (that's one viewer's hours, not what was broadcast).
+**Later:** `/explore` goes when its parts have homes of their own (the show page, programme pages);
+the Overview could add a per-channel table or a trend once Ross wants more than the headline figures.
