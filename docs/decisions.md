@@ -267,3 +267,26 @@ such as a concert shown all week); letting a status edit override every airing; 
 programmes to the live lists by hand.
 **Measured:** on the 13 Dec pull, 194 TV airings move from Repeat to Unknown and nothing else
 changes; the history file roughly doubles in size.
+
+### D-32 · Accounts: Access signs in, the app decides; admin and viewer, Pro and Basic (13 Dec 2026)
+**Decided:** Cloudflare Access stays the sign-in (D-18), and the app adds its own accounts in
+`app_user`: an email gets in only with an active row there (403 otherwise). The app checks each
+request's signed Access token (`Cf-Access-Jwt-Assertion`: signature, issuer, AUD tag, dates) and
+takes the email from it, never from the plain email header. Two **roles**: *admin* (changes data,
+manages people, sees the audit log, sees every page) and *viewer* (changes nothing but their own
+saved views). Two **plans**: *Pro* (the schedule explorer, channel and programme pages: the
+listings) and *Basic* (the Shows summary only; other pages are hidden, a direct address is 404).
+Every change goes in one append-only `audit_log`, which replaces `show_override_log` (its rows are
+copied; the old table is dropped one release later). Viewers will suggest genre or status fixes as
+**recommendations** for an admin to approve, and admins share saved views; those tables exist, their
+pages come next. Users are disabled, never deleted. The app's tables now come from numbered
+migrations (fairtime-server `web/migrations/`), each applied once by stage 5. Design:
+https://claude.ai/artifact/HaLNN7318rZcgGPQ3qyo4w
+**Why:** Showing the listings to invited people counts as redistribution (D-05), so what someone
+may see has to be controlled per person, not just who may sign in. The app is configured as if the
+feed were licensed; Pro is held back by giving it to no one but an internal test account.
+**Ruled out:** trusting the `cf-access-authenticated-user-email` header (anything on the server's
+network could send it); Postgres row-level security (one database role serves everyone); separate
+editor and viewer roles; deleting users (the log must always name a real person).
+**Later:** adding people to the Access policy is by hand; the Users page could do it through the
+Cloudflare API.

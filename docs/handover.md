@@ -54,6 +54,13 @@ session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Nee
   ([D-30](decisions.md#d-30--your-genre-and-status-edits-kept-in-the-apps-own-tables-12-dec-2026)).
   Edits live in `show_override` and `show_override_log`, the only tables the app may write.
   **They exist only in the database and its nightly backup, not in R2.**
+- **Accounts and roles**
+  ([D-32](decisions.md#d-32--accounts-access-signs-in-the-app-decides-admin-and-viewer-pro-and-basic-13-dec-2026))
+  are **written and tested, not yet merged** (fairtime-server, branch `claude/project-thread-p5wtbf`):
+  the app checks the Access token, lets in only active `app_user` rows, makes edits admin-only, hides
+  the listings pages from Basic users, and logs every edit in `audit_log`. Deploying needs the Access
+  application's AUD tag and the first admin's email (fairtime-server README, Stage 5). There is no
+  Users page yet: add people with SQL, and to the Access policy by hand.
 - **Live news and sport fixes:** regional editions ("Look North (Yorkshire)") are Live (fairtime-schedules
   PR #2, live 13 Dec). Known live sport programmes (Final Score, Football Focus…) and a tighter
   "X v Y" sport genre rule are in fairtime-schedules PR #3, **not yet merged**.
@@ -79,17 +86,19 @@ session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Nee
    (they merge cleanly together), run **Actions → Daily status → Run workflow** once (it rebuilds the
    history as version 2 from every archived pull, a few minutes longer than usual), then start the
    loader; merge #10 and re-run stage 5. Then work through https://app.fairtime.org.uk/shows?review=1.
-4. **Improve genre coverage:** *Needs review*'s "No genre" rows are the work list; some are rules
+4. **Deploy accounts:** merge the accounts PR, then re-run stage 5 once with `FAIRTIME_ACCESS_AUD`
+   and `FAIRTIME_ADMIN_EMAIL`. Next: the admin area (Users, recommendations queue, audit log) and saved views.
+5. **Improve genre coverage:** *Needs review*'s "No genre" rows are the work list; some are rules
    to add (e.g. "BBC Newsline", "UTV Live" are news). Films the listings don't mark (e.g. *Indiana Jones and the Dial of
    Destiny* on ITV1) and one-off documentaries are the main Unclassified hours; a film source
    would also give films a proper New to TV / Repeat status.
-5. **Presenters and guests**
+6. **Presenters and guests**
    ([D-28](decisions.md#d-28--presenters-and-guests-three-sources-names-kept-unresolved-12-dec-2026)):
    capture fetches TVmaze cast with the guide (`embed[]=cast`, no extra calls); a name finder on
    descriptions; then vet broadcasters' own programme pages (BBC first) as a third source.
-6. Then: search, a page for the loader's runs.
-7. **Sausage-NAS** nightly copy of the R2 bucket.
-8. Then programme selection, and a content-capture proof of concept (Freeview tuner on
+7. Then: search, a page for the loader's runs.
+8. **Sausage-NAS** nightly copy of the R2 bucket.
+9. Then programme selection, and a content-capture proof of concept (Freeview tuner on
    Sausage-NAS, transcription on the Mac Studio).
 
 ## Open issues
@@ -98,7 +107,7 @@ session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Nee
 |---|---|
 | Law & Order on 5USA | About 7% "probably new" after the guide fix. Capture's overseas lookup should find the US show from the 13 Dec runs; check it. |
 | Columbo, Jesse Stone, The X-Files | Now "unknown" instead of "repeat": their guide match came from part of the title, so they need an episode match ([D-10](decisions.md#d-10--reject-guide-matches-that-cant-be-right-10-dec-2026)). |
-| Edits not in R2 | Your genre and status edits are only in the database and the nightly backup. Keep the backup alerts on; consider exporting `show_override` to R2 if they grow. |
+| Edits not in R2 | Your genre and status edits, and accounts, are only in the database and the nightly backup. Keep the backup alerts on; consider exporting `show_override` to R2 if they grow. |
 | Films as Unknown | By choice ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)), so Unknown grows: Channel 5 is 43% Unknown in the week from 12 Dec. Falls as films are shown again on the same channel. |
 | TheTVDB "films" | Some specials TheTVDB lists as films (e.g. *Mary Berry's Christmas Countdown*) get genre Film when TVmaze doesn't know them. |
 | ITV1 London label | The region map labels ITV1's London version `ITV1London` (no space), so pages show that. Cosmetic; fix in `explorer_regions.csv`. |
