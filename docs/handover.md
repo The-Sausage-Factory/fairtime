@@ -37,6 +37,10 @@ session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Nee
   Checked against the real 9–12 Dec files: figures match a direct SQL count; every view answers
   in under 0.2 s. The Docker image itself hasn't been built yet (no Docker in Claude's workspace);
   the stage 5 script builds it on the server and checks the page.
+- **Page shell and navigation** (fairtime-server, branch `claude/project-thread-40i0ph`, not yet
+  merged or deployed): a top bar (Overview, Channels, Shows, Admin, by plan and role), a sticky
+  filter bar, an "On this page" index, and summary first with detail in tabs on the overview and
+  channel pages ([D-33](decisions.md#d-33--one-page-shell-top-bar-sticky-filters-summary-first-detail-in-tabs-13-dec-2026)).
 - **Channel page** (`/channel/<channel>`, merged in fairtime-server PR #6): one network over any
   range of days, with presets; hours by status per day or week; time-of-day mix; programme types;
   the main channels compared over the same days; every show with its genre; regional versions' own
