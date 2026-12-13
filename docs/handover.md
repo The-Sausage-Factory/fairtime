@@ -1,7 +1,7 @@
 # Handover
 
 Where Fairtime stands, what's next, and what to watch. Update this at the end of every working
-session. *Last updated: 12 December 2026 (late evening: genres live; Shows page written).*
+session. *Last updated: 13 December 2026 (Shows page live; weekly blurbs and Needs review written).*
 
 ## State
 
@@ -49,12 +49,19 @@ session. *Last updated: 12 December 2026 (late evening: genres live; Shows page 
   statuses are Live, New, New to TV, Repeat, Unknown
   ([D-29](decisions.md#d-29--five-statuses-film-unknown-until-seen-before-12-dec-2026)). The
   first `show_genres.csv.gz` was built at 22:12 UTC on 12 Dec.
-- **Shows page** (`/shows`, fairtime-server PR #9) is **written and tested, not yet deployed**:
-  every show that has gone out, searched, filtered and sorted, with **your genre and status** per
-  show, set in its row or for ticked shows together
+- **Shows page** (`/shows`, fairtime-server PR #9) is **live** (13 Dec): every show that has gone
+  out, searched, filtered and sorted, with **your genre and status** per show
   ([D-30](decisions.md#d-30--your-genre-and-status-edits-kept-in-the-apps-own-tables-12-dec-2026)).
   Edits live in `show_override` and `show_override_log`, the only tables the app may write.
   **They exist only in the database and its nightly backup, not in R2.**
+- **Live news and sport fixes:** regional editions ("Look North (Yorkshire)") are Live (fairtime-schedules
+  PR #2, live 13 Dec). Known live sport programmes (Final Score, Football Focus…) and a tighter
+  "X v Y" sport genre rule are in fairtime-schedules PR #3, **not yet merged**.
+- **Weekly blurbs and Needs review**
+  ([D-31](decisions.md#d-31--weekly-blurbs-arent-repeats-a-review-list-finds-what-needs-deciding-13-dec-2026))
+  are **written and tested, not yet merged**: fairtime-schedules PR #4 (a weekly programme's reused
+  description leaves its airings Unknown, not Repeat; history version 2) and fairtime-server PR #10
+  (the Shows page's *Needs review* view, with *Set Live* for probably-live shows).
 - **Prototype UI:** a Claude Data artifact, the schedule explorer
   (https://claude.ai/artifact/Eb8WLKE4rba1NqUCQapo8D). It holds a copy of the 10 Dec data and
   doesn't refresh itself; the web app replaces it once installed. Views: channel, region and day pickers; status mix; main-channel
@@ -68,11 +75,12 @@ session. *Last updated: 12 December 2026 (late evening: genres live; Shows page 
    `journalctl -u fairtime-loader -e` / `-u fairtime-backup -e`.
 2. **Switch the pipelines to read from R2** and stop writing Releases, once R2 has matched them for
    a few days.
-3. **Deploy the Shows page:** merge fairtime-server PR #9, then re-run stage 5 (the
-   [runbook](runbooks.md#update-or-check-the-web-app)); it now also creates the edits tables and
-   checks the app can save edits but still can't change the listings. Then open
-   https://app.fairtime.org.uk/shows.
-4. **Improve genre coverage:** the Shows page's *Unclassified* filter is the work list. Films the listings don't mark (e.g. *Indiana Jones and the Dial of
+3. **Deploy PRs #3 and #4 (fairtime-schedules) and #10 (fairtime-server):** merge the schedules PRs
+   (they merge cleanly together), run **Actions → Daily status → Run workflow** once (it rebuilds the
+   history as version 2 from every archived pull, a few minutes longer than usual), then start the
+   loader; merge #10 and re-run stage 5. Then work through https://app.fairtime.org.uk/shows?review=1.
+4. **Improve genre coverage:** *Needs review*'s "No genre" rows are the work list; some are rules
+   to add (e.g. "BBC Newsline", "UTV Live" are news). Films the listings don't mark (e.g. *Indiana Jones and the Dial of
    Destiny* on ITV1) and one-off documentaries are the main Unclassified hours; a film source
    would also give films a proper New to TV / Repeat status.
 5. **Presenters and guests**

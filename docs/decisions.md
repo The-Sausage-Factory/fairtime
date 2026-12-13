@@ -245,3 +245,25 @@ Filling Unknown only means an edit can't hide a real new-or-repeat signal.
 **Ruled out:** A status edit replacing every airing's status; feeding edits back to
 fairtime-schedules through R2 (nothing but the app reads genres yet); edits in a file in GitHub.
 **Consequence:** the edits exist only in the database and its nightly backup, not in R2.
+
+### D-31 · Weekly blurbs aren't repeats; a review list finds what needs deciding (13 Dec 2026)
+**Decided:** Three parts, so new programmes are found and set right without a hand-kept list.
+1. **fairtime-schedules:** a description seen on the same channel one to four weeks earlier,
+   within two hours of the same time, is a weekly programme's stock blurb, not evidence of a
+   repeat: the airing stays Unknown (rule "weekly slot…"). The history keeps each description's
+   ten most recent start times and channels (version 2). Known live sport programmes (Final Score,
+   Football Focus…) are Live by a list, like regional news; regional editions in brackets
+   ("Look North (Yorkshire)") match the live news list.
+2. **Shows page, Needs review:** shows with a decision open, including airings still to come:
+   probably live (Sport or News with undecided airings), weekly blurb, Unknown airings, no
+   genre, new in the last two weeks.
+3. **Probably live** gets a one-click Set Live, which (per D-30) fills that show's Unknown airings
+   every week from then on.
+**Why:** Final Score reuses one description weekly, so it was called a repeat from its second week
+and a status edit (which only fills Unknown) couldn't correct it. Turning weak evidence into
+Unknown lets an edit fill it, and the review list surfaces each new case once.
+**Ruled out:** Treating a description seen on many days as stock (that also hides real repeats,
+such as a concert shown all week); letting a status edit override every airing; only adding
+programmes to the live lists by hand.
+**Measured:** on the 13 Dec pull, 194 TV airings move from Repeat to Unknown and nothing else
+changes; the history file roughly doubles in size.
